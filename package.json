@@ -1,0 +1,17 @@
+{
+  "name": "mcp-brand-analyzer",
+  "version": "1.0.0",
+  "description": "MCP server for deep brand analysis and personalized email generation",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "axios": "^1.7.2",
+    "cheerio": "^1.0.0-rc.12",
+    "sharp": "^0.33.5",
+    "express": "^4.18.2"
+  }
+}
