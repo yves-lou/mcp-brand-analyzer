@@ -580,6 +580,18 @@ function getBrandName(username, websiteUrl) {
       .replace(/shop$/i, '')
       .trim();
 
+    // Try to format compound brand names (e.g., "manuatelier" → "manu atelier")
+    const brandSuffixes = ['atelier', 'studio', 'maison', 'house', 'shop', 'store', 'boutique', 'label', 'collective', 'design', 'co'];
+    for (const suffix of brandSuffixes) {
+      const regex = new RegExp(`(.+)(${suffix})$`, 'i');
+      const match = brandName.match(regex);
+      if (match && match[1] && match[2]) {
+        // Found a compound word, add space
+        brandName = `${match[1]} ${match[2]}`;
+        break;
+      }
+    }
+
     return brandName;
   }
 
@@ -599,12 +611,14 @@ function generateEmailTemplate(service, hook, username, contactName, location, w
   const subjectLine = `${brandName.toUpperCase()} X STUDIO INTANGIBLE`;
 
   // Check if contactName is the same as brand name (likely founder/owner, not marketing contact)
-  const isContactBrandName = contactName && brandName &&
-    contactName.toLowerCase().includes(brandName.toLowerCase());
+  const isContactBrandName = contactName && (
+    (brandName && contactName.toLowerCase().includes(brandName.toLowerCase())) ||
+    (username && username.toLowerCase().includes(contactName.toLowerCase()))
+  );
 
   // Only use first name if:
   // 1. It's a valid person name
-  // 2. It's NOT the same as the brand name
+  // 2. It's NOT the same as brand name or part of Instagram username
   // 3. It doesn't look like a role/title (e.g., "Marketing Team")
   const firstName = (contactName &&
                      isValidPersonName(contactName) &&
