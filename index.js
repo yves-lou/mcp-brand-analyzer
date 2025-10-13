@@ -615,35 +615,51 @@ function generateEmailTemplate(service, hook, username, contactName, location, w
     ? contactName.split(' ')[0]
     : '';
 
-  // Default to generic greeting for brand-named contacts
-  // Better to say "Hey!" than "Hey Sarah!" when Sarah is the brand founder
+  // Varied opening lines - pick randomly for natural variation
+  const openings = [
+    "We haven't been properly introduced yet, I'm James, a British cinematographer based in Paris.",
+    "Quick intro - I'm James, British cinematographer currently in Paris.",
+    "I know this is a bit random, but I'm James, a cinematographer based in Paris.",
+    "This might be out of the blue, but I'm James. British cinematographer, working out of Paris.",
+    "I'm James - British cinematographer based in Paris.",
+  ];
+  const randomOpening = openings[Math.floor(Math.random() * openings.length)];
+
+  // Varied P.S. endings
+  const psVariations = [
+    "P.S. I already spotted a couple of images that would be perfect.",
+    "P.S. Already have ideas for 3-4 of your pieces.",
+    "P.S. Saw a few shots on your site that would translate really well.",
+    "P.S. I've got a couple specific pieces in mind already.",
+  ];
+  const randomPS = psVariations[Math.floor(Math.random() * psVariations.length)];
 
   const templates = {
     'Subtle AI Motion (Cinemagraphs)': {
       subject: subjectLine,
-      body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't been properly introduced yet, I'm James, a British cinematographer based in Paris. I came across your work and was genuinely impressed by the quality of your product photography.\n\nI'm part of Studio Intangible. We create interactive moving images from static product shots. Imagine your customers hovering over an image on your website and it subtly comes to life. A piece of fabric catching the breeze, a detail catching the light. These kinds of interactions have been shown to greatly increase both engagement and conversion.\n\nYour visual aesthetic would translate really well. Would it be crazy to send over a quick test?\n\nLooking forward to the possibilities!\n\nAll the best,\nJames\n\nP.S. I already spotted a couple of images that would be perfect, but let me know if you have a special request.`,
+      body: `Hey${firstName ? ' ' + firstName : ''}!\n\n${randomOpening} I came across your work and was genuinely impressed by the quality of your product photography.\n\nI'm part of Studio Intangible. We create interactive moving images from static product shots - basically, your customers hover over an image on your site and it subtly comes to life. A piece of fabric catching the breeze, a detail catching the light. That sort of thing.\n\nYour visual aesthetic would translate really well. Would it be crazy to send over a quick test?\n\nLooking forward to the possibilities!\n\nAll the best,\nJames\n\n${randomPS}`,
     },
     'Creative AI Imagery': {
       subject: subjectLine,
-      body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't yet been properly introduced, I'm James, a British cinematographer based in Paris. Your work came across my feed and I was really taken by the strong visual identity.\n\nI'm part of Studio Intangible. We craft creative moving images and AI-generated visuals for lookbooks and editorial content. Imagine your customers exploring your site, and as they hover over a photo, it subtly comes to life. Plus it generates extra content for your socials.\n\nWe're currently inviting just a few hand-selected brands whose aesthetic truly resonates. Would it be crazy for us to send over a quick test?\n\nIf you're curious we'll send it over, if it's not your thing, no worries!\n\nAll the best,\nJames\n\nP.S. I already spotted a couple of images that would be perfect.`,
+      body: `Hey${firstName ? ' ' + firstName : ''}!\n\n${randomOpening} Your work came across my feed and I was really taken by the strong visual identity.\n\nI'm part of Studio Intangible. We craft creative moving images and AI-generated visuals for lookbooks and editorial stuff. Basically, your customers explore your site, and as they hover over a photo, it subtly comes to life. Plus it generates extra content for your socials.\n\nWe're currently inviting just a few hand-selected brands whose aesthetic truly resonates. Would it be crazy for us to send over a quick test?\n\nIf you're curious we'll send it over, if it's not your thing, no worries!\n\nAll the best,\nJames\n\n${randomPS}`,
     },
     'Full Production/Video Services': {
       subject: subjectLine,
-      body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't been properly introduced yet, I'm James, a British cinematographer based in Paris. I noticed you're already investing in video content, which is brilliant.\n\nI'm part of Studio Intangible. We do full video production for fashion and lifestyle brands, mostly product shoots and editorial campaigns. From concept to final cut.\n\nIf you're ever looking to scale up production or try something new, happy to chat about what makes sense${location ? ' for ' + location : ''}.\n\nLooking forward to the possibilities!\n\nAll the best,\nJames`,
+      body: `Hey${firstName ? ' ' + firstName : ''}!\n\n${randomOpening} I noticed you're already investing in video content, which is brilliant.\n\nI'm part of Studio Intangible. We do full video production for fashion and lifestyle brands - mostly product shoots and editorial campaigns. Concept to final cut, that sort of thing.\n\nIf you're ever looking to scale up production or try something new, happy to chat about what makes sense${location ? ' for ' + location : ''}.\n\nLooking forward to the possibilities!\n\nAll the best,\nJames`,
     },
     'Photography Consultation': {
       subject: subjectLine,
-      body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't been properly introduced yet, I'm James, a British cinematographer based in Paris. I came across your work and think there's real potential to elevate your product visuals.\n\nI'm part of Studio Intangible, and we help smaller brands with product photography, usually focusing on lighting and consistency.\n\nIf you're handling shoots yourself and want a quick review, I'm happy to give feedback (no charge, just genuinely helpful).\n\nLet me know!\n\nAll the best,\nJames`,
+      body: `Hey${firstName ? ' ' + firstName : ''}!\n\n${randomOpening} I came across your work and think there's real potential to elevate your product visuals.\n\nI'm part of Studio Intangible, and we help smaller brands with product photography - usually focusing on lighting and consistency.\n\nIf you're handling shoots yourself and want a quick review, I'm happy to give feedback (no charge, just genuinely helpful).\n\nLet me know!\n\nAll the best,\nJames`,
     },
     'E-commerce Hover Animations': {
       subject: subjectLine,
-      body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't been properly introduced yet, I'm James, a British cinematographer based in Paris. Your products caught my eye online.\n\nI'm part of Studio Intangible. We create interactive moving images from e-commerce stills. Imagine your customers browsing your store, and every time they hover over a product photo it subtly comes to life. These kinds of interactions have been shown to greatly increase both engagement and conversion.\n\nWould it be crazy to send over a quick test with one of your images? If it's not your cup of tea, no worries!\n\nLooking forward to the possibilities!\n\nAll the best,\nJames\n\nP.S. I already spotted a couple of images that would be perfect.`,
+      body: `Hey${firstName ? ' ' + firstName : ''}!\n\n${randomOpening} Your products caught my eye online.\n\nI'm part of Studio Intangible. We create interactive moving images from e-commerce stills - basically, your customers browse your store, and every time they hover over a product photo it subtly comes to life. These kinds of interactions tend to increase both engagement and conversion.\n\nWould it be crazy to send over a quick test with one of your images? If it's not your cup of tea, no worries!\n\nLooking forward to the possibilities!\n\nAll the best,\nJames\n\n${randomPS}`,
     },
   };
 
   return templates[service] || {
     subject: subjectLine,
-    body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't been properly introduced yet, I'm James, a British cinematographer based in Paris. I came across your work and was genuinely impressed.\n\nI'm part of Studio Intangible, and we work with brands on creative production. Thought there might be a fit worth exploring.\n\nLet me know if you'd be curious to chat!\n\nAll the best,\nJames`,
+    body: `Hey${firstName ? ' ' + firstName : ''}!\n\n${randomOpening} I came across your work and was genuinely impressed.\n\nI'm part of Studio Intangible, and we work with brands on creative production. Thought there might be a fit worth exploring.\n\nLet me know if you'd be curious to chat!\n\nAll the best,\nJames`,
   };
 }
 
