@@ -150,63 +150,44 @@ async function scrapeInstagramProfile(username) {
   }
 }
 
-// Helper: Extract username from Instagram post URLs
+// Helper: Extract username from Instagram post URLs using Apify
 async function getUsernameFromInstagramPost(postUrl) {
   try {
-    const response = await axios.get(postUrl, {
-      timeout: 10000,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    console.log(`Extracting username from post URL: ${postUrl}`);
+
+    // Use Apify Post Scraper to get post data
+    const response = await axios.post(
+      'https://api.apify.com/v2/acts/apify~instagram-post-scraper/run-sync-get-dataset-items',
+      {
+        directUrls: [postUrl],
+        resultsLimit: 1
       },
-    });
-
-    const html = response.data;
-    const $ = cheerio.load(html);
-
-    // Method 1: Extract from meta tags (og:url or similar)
-    const ogUrl = $('meta[property="og:url"]').attr('content');
-    if (ogUrl) {
-      const match = ogUrl.match(/instagram\.com\/([^\/\?]+)/);
-      if (match && match[1] && !['p', 'reel', 'stories'].includes(match[1])) {
-        return match[1];
+      {
+        headers: {
+          'Authorization': `Bearer ${APIFY_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        timeout: 60000
       }
+    );
+
+    if (!response.data || response.data.length === 0) {
+      console.error('No data returned from Apify post scraper');
+      return null;
     }
 
-    // Method 2: Look for username in JSON-LD structured data
-    $('script[type="application/ld+json"]').each((_, el) => {
-      try {
-        const jsonData = JSON.parse($(el).html());
-        if (jsonData.author && jsonData.author.identifier && jsonData.author.identifier.value) {
-          return jsonData.author.identifier.value;
-        }
-      } catch (e) {
-        // Skip invalid JSON
-      }
-    });
+    const postData = response.data[0];
+    const username = postData.ownerUsername;
 
-    // Method 3: Extract from page title or meta description
-    const pageTitle = $('title').text();
-    const titleMatch = pageTitle.match(/@([a-zA-Z0-9._]+)/);
-    if (titleMatch && titleMatch[1]) {
-      return titleMatch[1];
+    if (username) {
+      console.log(`✓ Extracted username from post: @${username}`);
+      return username;
     }
 
-    // Method 4: Look for links to the profile
-    let username = null;
-    $('a[href*="instagram.com/"]').each((_, el) => {
-      const href = $(el).attr('href');
-      if (href) {
-        const match = href.match(/instagram\.com\/([^\/\?]+)/);
-        if (match && match[1] && !['p', 'reel', 'stories', 'explore'].includes(match[1])) {
-          username = match[1];
-          return false; // Break loop
-        }
-      }
-    });
-
-    return username;
+    console.error('No username found in post data');
+    return null;
   } catch (error) {
-    console.error('Failed to extract username from post:', error.message);
+    console.error('Failed to extract username from post using Apify:', error.message);
     return null;
   }
 }
