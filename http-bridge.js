@@ -11,9 +11,17 @@ import express from 'express';
 import { spawn } from 'child_process';
 import axios from 'axios';
 import * as cheerio from 'cheerio';
+import fs from 'fs';
+import path from 'path';
 
 const app = express();
 const PORT = process.env.PORT || 3100;
+
+// Simple in-memory cache with file backup
+const CACHE_DIR = '/tmp/instagram-cache';
+if (!fs.existsSync(CACHE_DIR)) {
+  fs.mkdirSync(CACHE_DIR, { recursive: true });
+}
 
 // Apify credentials (from environment variables)
 const APIFY_API_KEY = process.env.APIFY_API_KEY || '';
@@ -201,6 +209,35 @@ async function getUsernameFromInstagramPost(postUrl) {
     console.error('Failed to extract username from post:', error.message);
     return null;
   }
+}
+
+// Cache helper functions
+function getCachePath(username) {
+  return path.join(CACHE_DIR, `${username}.json`);
+}
+
+function saveToCache(username, data) {
+  try {
+    const cachePath = getCachePath(username);
+    fs.writeFileSync(cachePath, JSON.stringify(data, null, 2));
+    console.log(`✓ Cached analysis for @${username}`);
+  } catch (error) {
+    console.error(`Failed to cache data for @${username}:`, error.message);
+  }
+}
+
+function loadFromCache(username) {
+  try {
+    const cachePath = getCachePath(username);
+    if (fs.existsSync(cachePath)) {
+      const data = fs.readFileSync(cachePath, 'utf8');
+      console.log(`✓ Loaded cached analysis for @${username}`);
+      return JSON.parse(data);
+    }
+  } catch (error) {
+    console.error(`Failed to load cache for @${username}:`, error.message);
+  }
+  return null;
 }
 
 // Health check
@@ -546,9 +583,31 @@ app.post('/api/analyze-instagram', async (req, res) => {
       console.log(`${badge} ${e.score}: ${e.email}`);
     });
 
+    // Save to cache for later retrieval (avoid re-scraping)
+    saveToCache(cleanUsername, result);
+
     res.json(result);
   } catch (error) {
     console.error('Instagram analysis error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get cached analysis (no Apify call!)
+app.get('/api/get-cached/:username', (req, res) => {
+  try {
+    const username = req.params.username.replace(/^@/, '').trim();
+    const cached = loadFromCache(username);
+
+    if (cached) {
+      res.json(cached);
+    } else {
+      res.status(404).json({
+        error: `No cached data found for @${username}`,
+        suggestion: 'Please analyze this profile first using /api/analyze-instagram'
+      });
+    }
+  } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
@@ -573,6 +632,7 @@ app.listen(PORT, () => {
   console.log('  POST /api/analyze-brand');
   console.log('  POST /api/analyze-website');
   console.log('  POST /api/analyze-image');
-  console.log('  POST /api/analyze-instagram');
+  console.log('  POST /api/analyze-instagram (auto-caches)');
+  console.log('  GET  /api/get-cached/:username (retrieves cache)');
   console.log('  GET  /health');
 });
