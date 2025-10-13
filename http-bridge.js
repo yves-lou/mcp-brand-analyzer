@@ -391,6 +391,22 @@ app.post('/api/analyze-instagram', async (req, res) => {
 
     const result = JSON.parse(response.result.content[0].text);
 
+    // Check if MCP returned an error
+    if (result.error) {
+      return res.status(500).json({
+        error: result.error,
+        suggestion: 'The brand analysis failed. This might be due to website access issues.'
+      });
+    }
+
+    // Validate required data structure
+    if (!result.brandData || !result.brandData.website) {
+      return res.status(500).json({
+        error: 'Brand analysis incomplete: website data missing',
+        suggestion: `The website ${websiteUrl} might be blocking automated access or returning errors.`
+      });
+    }
+
     // Add Instagram profile data to response
     result.instagramProfile = instagramData;
     result.businessName = instagramData.fullName || instagramData.username;
