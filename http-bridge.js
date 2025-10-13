@@ -612,6 +612,24 @@ app.get('/api/get-cached/:username', (req, res) => {
   }
 });
 
+// Clear cache for specific username
+app.delete('/api/clear-cache/:username', (req, res) => {
+  try {
+    const username = req.params.username.replace(/^@/, '').trim();
+    const cachePath = getCachePath(username);
+
+    if (fs.existsSync(cachePath)) {
+      fs.unlinkSync(cachePath);
+      console.log(`✓ Cleared cache for @${username}`);
+      res.json({ success: true, message: `Cache cleared for @${username}` });
+    } else {
+      res.json({ success: true, message: `No cache found for @${username} (nothing to clear)` });
+    }
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Handle MCP server errors
 mcpProcess.stderr.on('data', (data) => {
   const message = data.toString();
@@ -629,10 +647,11 @@ mcpProcess.on('close', (code) => {
 app.listen(PORT, () => {
   console.log(`HTTP Bridge running on http://localhost:${PORT}`);
   console.log('Endpoints:');
-  console.log('  POST /api/analyze-brand');
-  console.log('  POST /api/analyze-website');
-  console.log('  POST /api/analyze-image');
-  console.log('  POST /api/analyze-instagram (auto-caches)');
-  console.log('  GET  /api/get-cached/:username (retrieves cache)');
-  console.log('  GET  /health');
+  console.log('  POST   /api/analyze-brand');
+  console.log('  POST   /api/analyze-website');
+  console.log('  POST   /api/analyze-image');
+  console.log('  POST   /api/analyze-instagram (auto-caches)');
+  console.log('  GET    /api/get-cached/:username (retrieves cache)');
+  console.log('  DELETE /api/clear-cache/:username (clears cache)');
+  console.log('  GET    /health');
 });
