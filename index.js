@@ -594,14 +594,29 @@ function getBrandName(username, websiteUrl) {
 
 // Helper: Generate natural email template
 function generateEmailTemplate(service, hook, username, contactName, location, websiteData) {
-  // Validate if contactName is actually a person's name
-  const firstName = (contactName && isValidPersonName(contactName))
-    ? contactName.split(' ')[0]
-    : '';
-
   // Get brand name for subject line
   const brandName = getBrandName(username, websiteData.url);
   const subjectLine = `${brandName.toUpperCase()} X STUDIO INTANGIBLE`;
+
+  // Check if contactName is the same as brand name (likely founder/owner, not marketing contact)
+  const isContactBrandName = contactName && brandName &&
+    contactName.toLowerCase().includes(brandName.toLowerCase());
+
+  // Only use first name if:
+  // 1. It's a valid person name
+  // 2. It's NOT the same as the brand name
+  // 3. It doesn't look like a role/title (e.g., "Marketing Team")
+  const firstName = (contactName &&
+                     isValidPersonName(contactName) &&
+                     !isContactBrandName &&
+                     !contactName.toLowerCase().includes('team') &&
+                     !contactName.toLowerCase().includes('manager') &&
+                     !contactName.toLowerCase().includes('director'))
+    ? contactName.split(' ')[0]
+    : '';
+
+  // Default to generic greeting for brand-named contacts
+  // Better to say "Hey!" than "Hey Sarah!" when Sarah is the brand founder
 
   const templates = {
     'Subtle AI Motion (Cinemagraphs)': {
