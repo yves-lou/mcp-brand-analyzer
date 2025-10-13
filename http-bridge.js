@@ -627,6 +627,52 @@ app.delete('/api/clear-cache/:username', (req, res) => {
   }
 });
 
+// Cache data endpoint (for Workflow 1 to store data)
+app.post('/api/cache-data', (req, res) => {
+  try {
+    const data = req.body;
+    const username = data.instagramUsername;
+
+    if (!username) {
+      return res.status(400).json({ error: 'Missing instagramUsername in data' });
+    }
+
+    saveToCache(username, data);
+    res.json({ success: true, message: `Data cached for @${username}`, data: data });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get latest cache (for Workflow 3 edit handler)
+app.get('/api/get-latest-cache', (req, res) => {
+  try {
+    // Get all cache files and find the most recent one
+    const files = fs.readdirSync(CACHE_DIR)
+      .filter(f => f.endsWith('.json'))
+      .map(f => ({
+        name: f,
+        path: path.join(CACHE_DIR, f),
+        mtime: fs.statSync(path.join(CACHE_DIR, f)).mtime
+      }))
+      .sort((a, b) => b.mtime - a.mtime);
+
+    if (files.length === 0) {
+      return res.status(404).json({ error: 'No cache files found' });
+    }
+
+    // Read the most recent cache file
+    const latestFile = files[0];
+    const data = fs.readFileSync(latestFile.path, 'utf8');
+    const cached = JSON.parse(data);
+
+    console.log(`✓ Loaded latest cache: ${latestFile.name}`);
+    res.json(cached);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Handle MCP server errors
 mcpProcess.stderr.on('data', (data) => {
   const message = data.toString();
