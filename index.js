@@ -537,35 +537,97 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   }
 });
 
+// Helper: Validate if name is actually a person's name (not brand name)
+function isValidPersonName(name) {
+  if (!name) return false;
+
+  const lowerName = name.toLowerCase().trim();
+
+  // Filter out common brand/business words
+  const businessWords = [
+    'maison', 'studio', 'brand', 'co', 'inc', 'ltd', 'llc',
+    'shop', 'store', 'boutique', 'atelier', 'house', 'collection',
+    'label', 'design', 'clothing', 'apparel', 'fashion', 'beauty',
+    'goods', 'company', 'trading', 'group', 'collective'
+  ];
+
+  // If name is just a business word, it's not a person
+  if (businessWords.includes(lowerName)) return false;
+
+  // If name contains common business patterns
+  if (lowerName.includes('&') || lowerName.includes(' co') || lowerName.includes(' inc')) {
+    return false;
+  }
+
+  // If name is all caps or camelCase, likely a brand name
+  if (name === name.toUpperCase() && name.length > 3) return false;
+
+  // If name is very short (1-2 chars), probably not a real name
+  if (name.length <= 2) return false;
+
+  return true;
+}
+
+// Helper: Extract brand name from Instagram or website
+function getBrandName(username, websiteUrl) {
+  // Prefer username, clean it up
+  if (username) {
+    // Remove common prefixes/suffixes
+    let brandName = username
+      .replace(/^@/, '')
+      .replace(/official$/i, '')
+      .replace(/store$/i, '')
+      .replace(/shop$/i, '')
+      .trim();
+
+    return brandName;
+  }
+
+  // Fallback to website domain
+  try {
+    const domain = new URL(websiteUrl).hostname;
+    return domain.replace('www.', '').split('.')[0];
+  } catch {
+    return 'there';
+  }
+}
+
 // Helper: Generate natural email template
 function generateEmailTemplate(service, hook, username, contactName, location, websiteData) {
-  const firstName = contactName ? contactName.split(' ')[0] : '';
+  // Validate if contactName is actually a person's name
+  const firstName = (contactName && isValidPersonName(contactName))
+    ? contactName.split(' ')[0]
+    : '';
+
+  // Get brand name for subject line
+  const brandName = getBrandName(username, websiteData.url);
+  const subjectLine = `${brandName.toUpperCase()} X STUDIO INTANGIBLE`;
 
   const templates = {
     'Subtle AI Motion (Cinemagraphs)': {
-      subject: `Quick thought`,
+      subject: subjectLine,
       body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't been properly introduced yet, I'm James, a British cinematographer based in Paris. I came across your work and was genuinely impressed by the quality of your product photography.\n\nI'm part of Studio Intangible. We create interactive moving images from static product shots. Imagine your customers hovering over an image on your website and it subtly comes to life. A piece of fabric catching the breeze, a detail catching the light. These kinds of interactions have been shown to greatly increase both engagement and conversion.\n\nYour visual aesthetic would translate really well. Would it be crazy to send over a quick test?\n\nLooking forward to the possibilities!\n\nAll the best,\nJames\n\nP.S. I already spotted a couple of images that would be perfect, but let me know if you have a special request.`,
     },
     'Creative AI Imagery': {
-      subject: `Loved your visual style`,
+      subject: subjectLine,
       body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't yet been properly introduced, I'm James, a British cinematographer based in Paris. Your work came across my feed and I was really taken by the strong visual identity.\n\nI'm part of Studio Intangible. We craft creative moving images and AI-generated visuals for lookbooks and editorial content. Imagine your customers exploring your site, and as they hover over a photo, it subtly comes to life. Plus it generates extra content for your socials.\n\nWe're currently inviting just a few hand-selected brands whose aesthetic truly resonates. Would it be crazy for us to send over a quick test?\n\nIf you're curious we'll send it over, if it's not your thing, no worries!\n\nAll the best,\nJames\n\nP.S. I already spotted a couple of images that would be perfect.`,
     },
     'Full Production/Video Services': {
-      subject: `Production question`,
+      subject: subjectLine,
       body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't been properly introduced yet, I'm James, a British cinematographer based in Paris. I noticed you're already investing in video content, which is brilliant.\n\nI'm part of Studio Intangible. We do full video production for fashion and lifestyle brands, mostly product shoots and editorial campaigns. From concept to final cut.\n\nIf you're ever looking to scale up production or try something new, happy to chat about what makes sense${location ? ' for ' + location : ''}.\n\nLooking forward to the possibilities!\n\nAll the best,\nJames`,
     },
     'Photography Consultation': {
-      subject: `Small suggestion`,
+      subject: subjectLine,
       body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't been properly introduced yet, I'm James, a British cinematographer based in Paris. I came across your work and think there's real potential to elevate your product visuals.\n\nI'm part of Studio Intangible, and we help smaller brands with product photography, usually focusing on lighting and consistency.\n\nIf you're handling shoots yourself and want a quick review, I'm happy to give feedback (no charge, just genuinely helpful).\n\nLet me know!\n\nAll the best,\nJames`,
     },
     'E-commerce Hover Animations': {
-      subject: `Quick idea`,
+      subject: subjectLine,
       body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't been properly introduced yet, I'm James, a British cinematographer based in Paris. Your products caught my eye online.\n\nI'm part of Studio Intangible. We create interactive moving images from e-commerce stills. Imagine your customers browsing your store, and every time they hover over a product photo it subtly comes to life. These kinds of interactions have been shown to greatly increase both engagement and conversion.\n\nWould it be crazy to send over a quick test with one of your images? If it's not your cup of tea, no worries!\n\nLooking forward to the possibilities!\n\nAll the best,\nJames\n\nP.S. I already spotted a couple of images that would be perfect.`,
     },
   };
 
   return templates[service] || {
-    subject: `Quick thought`,
+    subject: subjectLine,
     body: `Hey${firstName ? ' ' + firstName : ''}!\n\nWe haven't been properly introduced yet, I'm James, a British cinematographer based in Paris. I came across your work and was genuinely impressed.\n\nI'm part of Studio Intangible, and we work with brands on creative production. Thought there might be a fit worth exploring.\n\nLet me know if you'd be curious to chat!\n\nAll the best,\nJames`,
   };
 }
